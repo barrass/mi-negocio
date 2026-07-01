@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Negocio · Frutas y Verduras</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --verde:#2E7D32; --verde-osc:#1B4D1E; --verde-suave:#E9F3E9;
+  --papel:#FAF7F0; --tinta:#22301F; --naranja:#E8842C;
+  --rojo:#C0452B; --rojo-suave:#FBEAE5;
+  --ambar:#B07E10; --ambar-suave:#FCF3DC;
+  --ok-suave:#E3F1E3; --borde:#DDD6C8; --blanco:#FFFFFF;
+  --radio:14px; --sombra:0 2px 8px rgba(34,48,31,.08);
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{font-family:'Outfit',system-ui,sans-serif; background:var(--papel); color:var(--tinta); padding-bottom:90px;}
+h1,h2,h3{font-family:'Fraunces',Georgia,serif;}
+
+/* Cabecera pizarra */
+header{background:var(--verde-osc); color:#F4EFE2; padding:18px 16px 14px; position:sticky; top:0; z-index:20; box-shadow:var(--sombra);}
+header h1{font-size:1.3rem; letter-spacing:.3px;}
+header .sub{font-size:.8rem; opacity:.75; margin-top:2px;}
+header .semana{margin-top:6px; font-size:.85rem; background:rgba(255,255,255,.12); display:inline-block; padding:3px 10px; border-radius:20px;}
+
+main{max-width:760px; margin:0 auto; padding:16px;}
+
+/* Navegación inferior */
+nav{position:fixed; bottom:0; left:0; right:0; background:var(--blanco); border-top:1px solid var(--borde); display:flex; z-index:30;}
+nav button{flex:1; background:none; border:none; padding:10px 2px 12px; font-family:inherit; font-size:.68rem; color:#777; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px;}
+nav button .ic{font-size:1.25rem; line-height:1;}
+nav button.act{color:var(--verde); font-weight:700;}
+
+.vista{display:none;}
+.vista.act{display:block; animation:ap .18s ease;}
+@keyframes ap{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;}}
+
+h2{font-size:1.25rem; margin:6px 0 12px; color:var(--verde-osc);}
+h3{font-size:1.02rem; margin:16px 0 8px; color:var(--verde-osc);}
+
+.tarj{background:var(--blanco); border:1px solid var(--borde); border-radius:var(--radio); padding:14px; margin-bottom:12px; box-shadow:var(--sombra);}
+
+/* Formularios */
+label{display:block; font-size:.8rem; font-weight:600; margin:10px 0 4px; color:#4a5a46;}
+input,select{width:100%; padding:11px 12px; border:1px solid var(--borde); border-radius:10px; font-family:inherit; font-size:1rem; background:#fff;}
+input:focus,select:focus{outline:2px solid var(--verde); border-color:var(--verde);}
+.fila{display:flex; gap:10px;}
+.fila>div{flex:1;}
+
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:6px; border:none; border-radius:12px; padding:13px 18px; font-family:inherit; font-size:1rem; font-weight:700; cursor:pointer; transition:transform .06s;}
+.btn:active{transform:scale(.97);}
+.btn-verde{background:var(--verde); color:#fff; width:100%;}
+.btn-linea{background:#fff; color:var(--verde); border:2px solid var(--verde);}
+.btn-chico{padding:8px 12px; font-size:.85rem; border-radius:10px;}
+.btn-gris{background:#EEE9DD; color:var(--tinta);}
+.btn-rojo{background:var(--rojo-suave); color:var(--rojo);}
+.btn-ambar{background:var(--ambar-suave); color:var(--ambar);}
+.btn-okk{background:var(--ok-suave); color:var(--verde);}
+
+/* Estados */
+.chip{display:inline-block; padding:3px 12px; border-radius:20px; font-size:.75rem; font-weight:700;}
+.e-pendiente{background:var(--rojo-suave); color:var(--rojo);}
+.e-entregado{background:var(--ambar-suave); color:var(--ambar);}
+.e-pagado{background:var(--ok-suave); color:var(--verde);}
+
+/* Pedido card */
+.ped{border-left:5px solid var(--borde);}
+.ped.b-pendiente{border-left-color:var(--rojo);}
+.ped.b-entregado{border-left-color:var(--ambar);}
+.ped.b-pagado{border-left-color:var(--verde);}
+.ped .cab{display:flex; justify-content:space-between; align-items:flex-start; gap:8px;}
+.ped .nom{font-weight:700; font-size:1.05rem;}
+.ped .meta{font-size:.8rem; color:#6b7566; margin-top:2px;}
+.ped table{width:100%; border-collapse:collapse; margin:10px 0 6px; font-size:.9rem;}
+.ped td{padding:3px 0; border-bottom:1px dashed #EBE5D7;}
+.ped td:last-child{text-align:right; font-weight:600;}
+.ped .tot{display:flex; justify-content:space-between; font-weight:700; font-size:1.1rem; margin-top:6px;}
+.ped .acc{display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;}
+
+/* Filtros */
+.filtros{display:flex; gap:8px; margin-bottom:14px; overflow-x:auto; padding-bottom:4px;}
+.filtros button{white-space:nowrap; border:1px solid var(--borde); background:#fff; border-radius:20px; padding:7px 14px; font-family:inherit; font-size:.85rem; font-weight:600; cursor:pointer; color:#666;}
+.filtros button.act{background:var(--verde-osc); color:#fff; border-color:var(--verde-osc);}
+
+/* Items de pedido nuevo */
+.item-linea{display:grid; grid-template-columns:1fr 74px 96px 34px; gap:8px; align-items:end; margin-bottom:8px;}
+.item-linea .del{background:none; border:none; color:var(--rojo); font-size:1.2rem; cursor:pointer; padding-bottom:10px;}
+.total-vivo{background:var(--verde-suave); border-radius:12px; padding:12px 14px; display:flex; justify-content:space-between; font-weight:700; font-size:1.15rem; margin:12px 0; color:var(--verde-osc);}
+
+/* Resumen KPIs */
+.kpis{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;}
+.kpi{background:var(--blanco); border:1px solid var(--borde); border-radius:var(--radio); padding:12px;}
+.kpi .l{font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:#7c8677;}
+.kpi .v{font-family:'Fraunces',serif; font-size:1.35rem; font-weight:700; margin-top:2px;}
+.kpi.util .v{color:var(--verde);}
+.kpi.util.neg .v{color:var(--rojo);}
+.kpi.cobrar .v{color:var(--ambar);}
+
+.nav-periodo{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; background:#fff; border:1px solid var(--borde); border-radius:12px; padding:6px;}
+.nav-periodo button{background:none; border:none; font-size:1.3rem; cursor:pointer; padding:4px 14px; color:var(--verde-osc);}
+.nav-periodo .titulo{font-weight:700; font-size:.95rem;}
+
+/* Tabla simple */
+.tabla{width:100%; border-collapse:collapse; font-size:.9rem;}
+.tabla th{text-align:left; font-size:.72rem; text-transform:uppercase; letter-spacing:.4px; color:#7c8677; padding:6px 4px; border-bottom:2px solid var(--borde);}
+.tabla td{padding:8px 4px; border-bottom:1px solid #EFEAE0;}
+.tabla td.num, .tabla th.num{text-align:right;}
+.tabla tr.click{cursor:pointer;}
+.tabla tr.click:active{background:var(--verde-suave);}
+
+.rank-n{display:inline-flex; width:24px; height:24px; align-items:center; justify-content:center; background:var(--verde-suave); color:var(--verde-osc); border-radius:50%; font-weight:700; font-size:.8rem; margin-right:6px;}
+
+/* Precio editable en pizarra de productos */
+.prod-fila{display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px dashed #E5DECF;}
+.prod-fila:last-child{border-bottom:none;}
+.prod-info{flex:1;}
+.prod-info .n{font-weight:700;}
+.prod-info .u{font-size:.78rem; color:#7c8677;}
+.prod-fila input{width:110px; text-align:right; font-weight:700;}
+.prod-fila .del{background:none; border:none; color:var(--rojo); font-size:1.15rem; cursor:pointer;}
+
+.vacio{text-align:center; color:#8a917f; padding:26px 10px; font-size:.92rem;}
+.aviso{font-size:.78rem; color:#8a917f; margin-top:8px;}
+.exito{position:fixed; top:14px; left:50%; transform:translateX(-50%); background:var(--verde-osc); color:#fff; padding:10px 20px; border-radius:24px; font-weight:600; z-index:99; box-shadow:0 4px 14px rgba(0,0,0,.25); animation:ap .2s ease;}
+
+@media(max-width:420px){
+  .item-linea{grid-template-columns:1fr 64px 84px 30px;}
+  .kpi .v{font-size:1.15rem;}
+}
+@media (prefers-reduced-motion: reduce){ *{animation:none!important; transition:none!important;} }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🥑 Mi Negocio</h1>
+  <div class="sub">Frutas, verduras y más · Gestión de pedidos y caja</div>
+  <div class="semana" id="hdrSemana"></div>
+</header>
+
+<main>
+
+<!-- ============ VISTA PEDIDOS ============ -->
+<section class="vista act" id="v-pedidos">
+  <h2>Pedidos</h2>
+  <div class="filtros" id="filtros">
+    <button data-f="todos" class="act">Todos</button>
+    <button data-f="pendiente">🔴 Por entregar</button>
+    <button data-f="entregado">🟡 Deben plata</button>
+    <button data-f="pagado">🟢 Pagados</button>
+  </div>
+  <div id="listaPedidos"></div>
+</section>
+
+<!-- ============ VISTA NUEVO PEDIDO ============ -->
+<section class="vista" id="v-nuevo">
+  <h2>Nuevo pedido</h2>
+  <div class="tarj">
+    <label>Nombre del cliente</label>
+    <input id="npNombre" list="dlClientes" placeholder="Ej: María Soto" autocomplete="off">
+    <datalist id="dlClientes"></datalist>
+    <div class="fila">
+      <div><label>Teléfono</label><input id="npFono" inputmode="tel" placeholder="+56 9 ..."></div>
+      <div><label>Comuna</label><input id="npComuna" list="dlComunas" placeholder="Ej: Maipú"><datalist id="dlComunas"></datalist></div>
+    </div>
+    <label>Dirección</label>
+    <input id="npDir" placeholder="Calle y número">
+  </div>
+
+  <div class="tarj">
+    <h3 style="margin-top:0">Productos del pedido</h3>
+    <div id="npItems"></div>
+    <button class="btn btn-linea btn-chico" onclick="agregarLinea()">＋ Agregar producto</button>
+    <div class="total-vivo"><span>Total a cobrar</span><span id="npTotal">$0</span></div>
+    <button class="btn btn-verde" onclick="guardarPedido()">Guardar pedido</button>
+  </div>
+</section>
+
+<!-- ============ VISTA COSTOS ============ -->
+<section class="vista" id="v-costos">
+  <h2>Costos de la semana</h2>
+  <div class="tarj">
+    <label>Descripción</label>
+    <input id="cDesc" placeholder="Ej: Compra en Lo Valledor, bencina, bolsas...">
+    <div class="fila">
+      <div><label>Monto ($)</label><input id="cMonto" inputmode="numeric" placeholder="0"></div>
+      <div><label>Fecha</label><input id="cFecha" type="date"></div>
+    </div>
+    <div style="margin-top:12px"><button class="btn btn-verde" onclick="guardarCosto()">Agregar costo</button></div>
+  </div>
+  <div class="nav-periodo">
+    <button onclick="moverSemanaCostos(-1)">‹</button>
+    <div class="titulo" id="cSemTitulo"></div>
+    <button onclick="moverSemanaCostos(1)">›</button>
+  </div>
+  <div class="tarj" id="listaCostos"></div>
+</section>
+
+<!-- ============ VISTA RESUMEN ============ -->
+<section class="vista" id="v-resumen">
+  <h2>Resumen semanal</h2>
+  <div class="nav-periodo">
+    <button onclick="moverSemana(-1)">‹</button>
+    <div class="titulo" id="rSemTitulo"></div>
+    <button onclick="moverSemana(1)">›</button>
+  </div>
+  <div class="kpis" id="kpisSemana"></div>
+
+  <h2 style="margin-top:22px">Gran total mensual</h2>
+  <div class="nav-periodo">
+    <button onclick="moverMes(-1)">‹</button>
+    <div class="titulo" id="rMesTitulo"></div>
+    <button onclick="moverMes(1)">›</button>
+  </div>
+  <div class="kpis" id="kpisMes"></div>
+  <div class="tarj">
+    <h3 style="margin-top:0">Semana a semana del mes</h3>
+    <table class="tabla" id="tablaSemanasMes"></table>
+  </div>
+</section>
+
+<!-- ============ VISTA CLIENTES ============ -->
+<section class="vista" id="v-clientes">
+  <h2>Clientes</h2>
+  <div class="tarj">
+    <h3 style="margin-top:0">🏆 Los que más compran</h3>
+    <table class="tabla" id="rankClientes"></table>
+  </div>
+  <div class="tarj">
+    <h3 style="margin-top:0">📍 Ventas por comuna</h3>
+    <table class="tabla" id="rankComunas"></table>
+  </div>
+  <div class="tarj" id="fichaCliente" style="display:none"></div>
+</section>
+
+<!-- ============ VISTA PRODUCTOS / AJUSTES ============ -->
+<section class="vista" id="v-productos">
+  <h2>Pizarra de precios</h2>
+  <div class="tarj" id="listaProductos"></div>
+  <div class="tarj">
+    <h3 style="margin-top:0">Agregar producto</h3>
+    <label>Nombre</label>
+    <input id="pNombre" placeholder="Ej: Tomates">
+    <div class="fila">
+      <div><label>Unidad</label>
+        <select id="pUnidad">
+          <option>kg</option><option>malla</option><option>bandeja</option>
+          <option>unidad</option><option>caja</option><option>frasco</option><option>saco</option>
+        </select>
+      </div>
+      <div><label>Precio ($)</label><input id="pPrecio" inputmode="numeric" placeholder="0"></div>
+    </div>
+    <div style="margin-top:12px"><button class="btn btn-verde" onclick="agregarProducto()">Agregar a la pizarra</button></div>
+  </div>
+  <div class="tarj">
+    <h3 style="margin-top:0">Respaldo de datos</h3>
+    <p class="aviso" style="margin:0 0 10px">Los datos se guardan en este dispositivo. Exporta un respaldo seguido para no perder nada, o para pasarlo a otro equipo.</p>
+    <div class="fila">
+      <div><button class="btn btn-linea btn-chico" style="width:100%" onclick="exportar()">⬇ Exportar respaldo</button></div>
+      <div><button class="btn btn-gris btn-chico" style="width:100%" onclick="document.getElementById('impFile').click()">⬆ Importar</button></div>
+    </div>
+    <input type="file" id="impFile" accept=".json" style="display:none" onchange="importar(this)">
+  </div>
+</section>
+
+</main>
+
+<nav>
+  <button data-v="pedidos" class="act"><span class="ic">📋</span>Pedidos</button>
+  <button data-v="nuevo"><span class="ic">➕</span>Nuevo</button>
+  <button data-v="costos"><span class="ic">🧾</span>Costos</button>
+  <button data-v="resumen"><span class="ic">📊</span>Resumen</button>
+  <button data-v="clientes"><span class="ic">👥</span>Clientes</button>
+  <button data-v="productos"><span class="ic">🏷️</span>Precios</button>
+</nav>
+
+<script>
+/* ================= DATOS ================= */
+const KEY = 'miNegocioFrutas_v1';
+const PRODUCTOS_INICIALES = [
+  {id:1, nombre:'Naranjas', unidad:'malla 10 kg', precio:0},
+  {id:2, nombre:'Paltas',   unidad:'kg',           precio:0},
+  {id:3, nombre:'Miel',     unidad:'frasco 1 kg',  precio:0},
+  {id:4, nombre:'Huevos',   unidad:'bandeja 30 un',precio:0},
+];
+let D = cargar();
+function cargar(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){ const d = JSON.parse(raw); if(d && d.productos) return d; }
+  }catch(e){}
+  return { productos: PRODUCTOS_INICIALES.map(p=>({...p})), pedidos: [], costos: [], seq: 100 };
+}
+function guardar(){ localStorage.setItem(KEY, JSON.stringify(D)); }
+function nid(){ return ++D.seq; }
+
+/* ================= UTILIDADES ================= */
+const fmt = n => '$' + Math.round(n||0).toLocaleString('es-CL');
+const hoyISO = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+function parseISO(s){ const [a,m,d]=s.split('-').map(Number); return new Date(a,m-1,d); }
+function lunesDe(fecha){ const d=new Date(fecha); const dia=(d.getDay()+6)%7; d.setDate(d.getDate()-dia); d.setHours(0,0,0,0); return d; }
+function isoDe(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function rangoSemana(lunes){ const fin=new Date(lunes); fin.setDate(fin.getDate()+6); return {ini:lunes, fin}; }
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function fCorta(d){ return d.getDate()+' '+MESES[d.getMonth()].slice(0,3); }
+function tituloSemana(lunes){ const {ini,fin}=rangoSemana(lunes); return 'Lun '+fCorta(ini)+' – Dom '+fCorta(fin)+' '+fin.getFullYear(); }
+function enSemana(fechaISO, lunes){ const f=parseISO(fechaISO); const {ini,fin}=rangoSemana(lunes); const fx=new Date(fin); fx.setHours(23,59,59); return f>=ini && f<=fx; }
+function enMes(fechaISO, anio, mes){ const f=parseISO(fechaISO); return f.getFullYear()===anio && f.getMonth()===mes; }
+function toast(msg){ const t=document.createElement('div'); t.className='exito'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),1900); }
+function normNombre(s){ return (s||'').trim().toLowerCase(); }
+function totalPedido(p){ return p.items.reduce((s,i)=>s + (Number(i.cantidad)||0)*(Number(i.precio)||0), 0); }
+function esc(s){ return String(s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ================= NAVEGACIÓN ================= */
+document.querySelectorAll('nav button').forEach(b=>{
+  b.onclick = ()=>{
+    document.querySelectorAll('nav button').forEach(x=>x.classList.remove('act'));
+    document.querySelectorAll('.vista').forEach(x=>x.classList.remove('act'));
+    b.classList.add('act');
+    document.getElementById('v-'+b.dataset.v).classList.add('act');
+    render();
+    window.scrollTo(0,0);
+  };
+});
+
+/* ================= PEDIDOS: LISTA ================= */
+let filtroActual='todos';
+document.querySelectorAll('#filtros button').forEach(b=>{
+  b.onclick=()=>{ document.querySelectorAll('#filtros button').forEach(x=>x.classList.remove('act')); b.classList.add('act'); filtroActual=b.dataset.f; renderPedidos(); };
+});
+
+const ETIQ={pendiente:'🔴 Pendiente', entregado:'🟡 Entregado · debe', pagado:'🟢 Pagado'};
+
+function renderPedidos(){
+  const cont=document.getElementById('listaPedidos');
+  let lista=[...D.pedidos].sort((a,b)=> b.fecha.localeCompare(a.fecha) || b.id-a.id);
+  if(filtroActual!=='todos') lista=lista.filter(p=>p.estado===filtroActual);
+  if(!lista.length){ cont.innerHTML='<div class="vacio">No hay pedidos aquí todavía.<br>Anota el primero en la pestaña ➕ Nuevo.</div>'; return; }
+  cont.innerHTML = lista.map(p=>{
+    const filas = p.items.map(i=>`<tr><td>${esc(i.nombre)} <span style="color:#8a917f">(${esc(i.unidad)})</span></td><td>${i.cantidad} × ${fmt(i.precio)}</td><td>${fmt(i.cantidad*i.precio)}</td></tr>`).join('');
+    let botones='';
+    if(p.estado==='pendiente') botones=`<button class="btn btn-chico btn-ambar" onclick="cambiarEstado(${p.id},'entregado')">📦 Marcar entregado</button>`;
+    if(p.estado==='entregado') botones=`<button class="btn btn-chico btn-okk" onclick="cambiarEstado(${p.id},'pagado')">💵 Marcar pagado</button>
+      <button class="btn btn-chico btn-gris" onclick="cambiarEstado(${p.id},'pendiente')">↩ Volver a pendiente</button>`;
+    if(p.estado==='pagado') botones=`<button class="btn btn-chico btn-gris" onclick="cambiarEstado(${p.id},'entregado')">↩ Reabrir (no pagado)</button>`;
+    return `<div class="tarj ped b-${p.estado}">
+      <div class="cab">
+        <div>
+          <div class="nom">${esc(p.cliente)}</div>
+          <div class="meta">${esc(p.comuna||'Sin comuna')}${p.direccion?' · '+esc(p.direccion):''}${p.telefono?' · '+esc(p.telefono):''}</div>
+          <div class="meta">Pedido: ${p.fecha.split('-').reverse().join('-')}</div>
+        </div>
+        <span class="chip e-${p.estado}">${ETIQ[p.estado]}</span>
+      </div>
+      <table>${filas}</table>
+      <div class="tot"><span>Total</span><span>${fmt(totalPedido(p))}</span></div>
+      <div class="acc">${botones}
+        <button class="btn btn-chico btn-rojo" onclick="borrarPedido(${p.id})" style="margin-left:auto">🗑</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function cambiarEstado(id, est){ const p=D.pedidos.find(x=>x.id===id); if(!p)return; p.estado=est; if(est==='pagado') p.fechaPago=hoyISO(); guardar(); render(); toast('Estado actualizado'); }
+function borrarPedido(id){ if(!confirm('¿Eliminar este pedido? No se puede deshacer.'))return; D.pedidos=D.pedidos.filter(p=>p.id!==id); guardar(); render(); }
+
+/* ================= NUEVO PEDIDO ================= */
+let lineas=[];
+function agregarLinea(){
+  const prim = D.productos[0];
+  lineas.push({prodId: prim?prim.id:null, cantidad:'', precio: prim?prim.precio:''});
+  renderLineas();
+}
+function renderLineas(){
+  const cont=document.getElementById('npItems');
+  cont.innerHTML = lineas.map((l,ix)=>{
+    const opts = D.productos.map(p=>`<option value="${p.id}" ${p.id===l.prodId?'selected':''}>${esc(p.nombre)} (${esc(p.unidad)})</option>`).join('');
+    return `<div class="item-linea">
+      <div><label>Producto</label><select onchange="cambiarProdLinea(${ix},this.value)">${opts}</select></div>
+      <div><label>Cant.</label><input inputmode="decimal" value="${l.cantidad}" oninput="lineas[${ix}].cantidad=this.value;calcTotalVivo()"></div>
+      <div><label>Precio u.</label><input inputmode="numeric" value="${l.precio}" oninput="lineas[${ix}].precio=this.value;calcTotalVivo()"></div>
+      <button class="del" onclick="lineas.splice(${ix},1);renderLineas()">✕</button>
+    </div>`;
+  }).join('');
+  calcTotalVivo();
+}
+function cambiarProdLinea(ix, val){
+  const p=D.productos.find(x=>x.id===Number(val));
+  lineas[ix].prodId=Number(val);
+  if(p) lineas[ix].precio=p.precio;
+  renderLineas();
+}
+function calcTotalVivo(){
+  const t=lineas.reduce((s,l)=>s+(Number(l.cantidad)||0)*(Number(l.precio)||0),0);
+  document.getElementById('npTotal').textContent=fmt(t);
+}
+function guardarPedido(){
+  const nombre=document.getElementById('npNombre').value.trim();
+  if(!nombre){ alert('Falta el nombre del cliente.'); return; }
+  const items = lineas.filter(l=>Number(l.cantidad)>0).map(l=>{
+    const p=D.productos.find(x=>x.id===l.prodId)||{nombre:'Producto',unidad:''};
+    return {nombre:p.nombre, unidad:p.unidad, cantidad:Number(l.cantidad), precio:Number(l.precio)||0};
+  });
+  if(!items.length){ alert('Agrega al menos un producto con cantidad.'); return; }
+  // autocompletar datos si el cliente ya existe y campos vacíos
+  D.pedidos.push({
+    id:nid(), cliente:nombre,
+    telefono:document.getElementById('npFono').value.trim(),
+    comuna:document.getElementById('npComuna').value.trim(),
+    direccion:document.getElementById('npDir').value.trim(),
+    items, estado:'pendiente', fecha:hoyISO()
+  });
+  guardar();
+  ['npNombre','npFono','npComuna','npDir'].forEach(i=>document.getElementById(i).value='');
+  lineas=[]; agregarLinea();
+  toast('Pedido guardado ✔');
+  document.querySelector('nav button[data-v="pedidos"]').click();
+}
+// Autollenar datos al escribir nombre de cliente conocido
+document.getElementById('npNombre').addEventListener('change', e=>{
+  const n=normNombre(e.target.value);
+  const prev=[...D.pedidos].reverse().find(p=>normNombre(p.cliente)===n);
+  if(prev){
+    if(!document.getElementById('npFono').value) document.getElementById('npFono').value=prev.telefono||'';
+    if(!document.getElementById('npComuna').value) document.getElementById('npComuna').value=prev.comuna||'';
+    if(!document.getElementById('npDir').value) document.getElementById('npDir').value=prev.direccion||'';
+  }
+});
+function renderDatalists(){
+  const nombres=[...new Set(D.pedidos.map(p=>p.cliente))];
+  document.getElementById('dlClientes').innerHTML=nombres.map(n=>`<option value="${esc(n)}">`).join('');
+  const comunas=[...new Set(D.pedidos.map(p=>p.comuna).filter(Boolean))];
+  document.getElementById('dlComunas').innerHTML=comunas.map(c=>`<option value="${esc(c)}">`).join('');
+}
+
+/* ================= COSTOS ================= */
+let lunesCostos = lunesDe(new Date());
+function moverSemanaCostos(dir){ lunesCostos.setDate(lunesCostos.getDate()+7*dir); renderCostos(); }
+function guardarCosto(){
+  const desc=document.getElementById('cDesc').value.trim();
+  const monto=Number(document.getElementById('cMonto').value);
+  const fecha=document.getElementById('cFecha').value||hoyISO();
+  if(!desc||!monto){ alert('Falta descripción o monto.'); return; }
+  D.costos.push({id:nid(), descripcion:desc, monto, fecha});
+  guardar();
+  document.getElementById('cDesc').value=''; document.getElementById('cMonto').value='';
+  toast('Costo agregado');
+  lunesCostos = lunesDe(parseISO(fecha));
+  renderCostos();
+}
+function borrarCosto(id){ if(!confirm('¿Eliminar este costo?'))return; D.costos=D.costos.filter(c=>c.id!==id); guardar(); renderCostos(); }
+function renderCostos(){
+  document.getElementById('cSemTitulo').textContent=tituloSemana(lunesCostos);
+  const lista=D.costos.filter(c=>enSemana(c.fecha,lunesCostos)).sort((a,b)=>a.fecha.localeCompare(b.fecha));
+  const cont=document.getElementById('listaCostos');
+  if(!lista.length){ cont.innerHTML='<div class="vacio">Sin costos registrados esta semana.</div>'; return; }
+  const total=lista.reduce((s,c)=>s+c.monto,0);
+  cont.innerHTML = `<table class="tabla">
+    <tr><th>Fecha</th><th>Detalle</th><th class="num">Monto</th><th></th></tr>
+    ${lista.map(c=>`<tr><td>${c.fecha.slice(8,10)}/${c.fecha.slice(5,7)}</td><td>${esc(c.descripcion)}</td><td class="num">${fmt(c.monto)}</td><td class="num"><button class="btn btn-chico btn-rojo" onclick="borrarCosto(${c.id})">🗑</button></td></tr>`).join('')}
+    <tr><td colspan="2" style="font-weight:700">Total costos</td><td class="num" style="font-weight:700">${fmt(total)}</td><td></td></tr>
+  </table>`;
+}
+
+/* ================= RESUMEN ================= */
+let lunesResumen = lunesDe(new Date());
+let mesResumen = {a:new Date().getFullYear(), m:new Date().getMonth()};
+function moverSemana(dir){ lunesResumen.setDate(lunesResumen.getDate()+7*dir); renderResumen(); }
+function moverMes(dir){ mesResumen.m+=dir; if(mesResumen.m<0){mesResumen.m=11;mesResumen.a--;} if(mesResumen.m>11){mesResumen.m=0;mesResumen.a++;} renderResumen(); }
+
+function statsSemana(lunes){
+  const pagadas = D.pedidos.filter(p=>p.estado==='pagado' && enSemana(p.fechaPago||p.fecha,lunes)).reduce((s,p)=>s+totalPedido(p),0);
+  const porCobrar = D.pedidos.filter(p=>p.estado==='entregado' && enSemana(p.fecha,lunes)).reduce((s,p)=>s+totalPedido(p),0);
+  const costos = D.costos.filter(c=>enSemana(c.fecha,lunes)).reduce((s,c)=>s+c.monto,0);
+  return {pagadas, porCobrar, costos, utilidad: pagadas-costos};
+}
+function kpisHTML(s){
+  const negU = s.utilidad<0?' neg':'';
+  return `
+    <div class="kpi"><div class="l">Ventas pagadas</div><div class="v">${fmt(s.pagadas)}</div></div>
+    <div class="kpi cobrar"><div class="l">Por cobrar</div><div class="v">${fmt(s.porCobrar)}</div></div>
+    <div class="kpi"><div class="l">Costos</div><div class="v">${fmt(s.costos)}</div></div>
+    <div class="kpi util${negU}"><div class="l">Utilidad</div><div class="v">${fmt(s.utilidad)}</div></div>`;
+}
+function renderResumen(){
+  document.getElementById('rSemTitulo').textContent=tituloSemana(lunesResumen);
+  document.getElementById('kpisSemana').innerHTML=kpisHTML(statsSemana(lunesResumen));
+
+  const {a,m}=mesResumen;
+  document.getElementById('rMesTitulo').textContent = MESES[m][0].toUpperCase()+MESES[m].slice(1)+' '+a;
+  const pagadas = D.pedidos.filter(p=>p.estado==='pagado' && enMes(p.fechaPago||p.fecha,a,m)).reduce((s,p)=>s+totalPedido(p),0);
+  const porCobrar = D.pedidos.filter(p=>p.estado==='entregado' && enMes(p.fecha,a,m)).reduce((s,p)=>s+totalPedido(p),0);
+  const costos = D.costos.filter(c=>enMes(c.fecha,a,m)).reduce((s,c)=>s+c.monto,0);
+  const util = pagadas-costos;
+  const margen = pagadas>0 ? Math.round(util/pagadas*100) : 0;
+  document.getElementById('kpisMes').innerHTML = `
+    <div class="kpi"><div class="l">Ventas del mes</div><div class="v">${fmt(pagadas)}</div></div>
+    <div class="kpi cobrar"><div class="l">Por cobrar</div><div class="v">${fmt(porCobrar)}</div></div>
+    <div class="kpi"><div class="l">Costos del mes</div><div class="v">${fmt(costos)}</div></div>
+    <div class="kpi util${util<0?' neg':''}"><div class="l">Utilidad · Margen ${margen}%</div><div class="v">${fmt(util)}</div></div>`;
+
+  // Semana a semana del mes
+  let lun = lunesDe(new Date(a,m,1));
+  const filas=[];
+  while(true){
+    const {fin}=rangoSemana(lun);
+    if(lun.getMonth()!==m && fin.getMonth()!==m && lun>new Date(a,m+1,0)) break;
+    if(lun > new Date(a,m+1,0)) break;
+    const s=statsSemana(lun);
+    filas.push(`<tr><td>${fCorta(lun)} – ${fCorta(rangoSemana(lun).fin)}</td><td class="num">${fmt(s.pagadas)}</td><td class="num">${fmt(s.costos)}</td><td class="num" style="font-weight:700;color:${s.utilidad<0?'var(--rojo)':'var(--verde)'}">${fmt(s.utilidad)}</td></tr>`);
+    lun=new Date(lun); lun.setDate(lun.getDate()+7);
+    if(filas.length>6) break;
+  }
+  document.getElementById('tablaSemanasMes').innerHTML =
+    `<tr><th>Semana</th><th class="num">Ventas</th><th class="num">Costos</th><th class="num">Utilidad</th></tr>` + filas.join('');
+}
+
+/* ================= CLIENTES ================= */
+function renderClientes(){
+  const map={};
+  D.pedidos.forEach(p=>{
+    const k=normNombre(p.cliente);
+    if(!map[k]) map[k]={nombre:p.cliente, comuna:p.comuna, direccion:p.direccion, telefono:p.telefono, total:0, pagado:0, n:0};
+    const c=map[k];
+    c.n++; c.total+=totalPedido(p);
+    if(p.estado==='pagado') c.pagado+=totalPedido(p);
+    if(p.comuna) c.comuna=p.comuna;
+    if(p.direccion) c.direccion=p.direccion;
+    if(p.telefono) c.telefono=p.telefono;
+  });
+  const arr=Object.values(map).sort((a,b)=>b.total-a.total);
+  const rk=document.getElementById('rankClientes');
+  if(!arr.length){ rk.innerHTML='<tr><td class="vacio">Aún no hay clientes registrados.</td></tr>'; }
+  else{
+    rk.innerHTML = `<tr><th>Cliente</th><th class="num">Pedidos</th><th class="num">Total comprado</th></tr>` +
+      arr.slice(0,15).map((c,i)=>`<tr class="click" onclick="verFicha('${esc(c.nombre).replace(/'/g,"\\'")}')"><td><span class="rank-n">${i+1}</span>${esc(c.nombre)}<div style="font-size:.75rem;color:#8a917f">${esc(c.comuna||'')}</div></td><td class="num">${c.n}</td><td class="num" style="font-weight:700">${fmt(c.total)}</td></tr>`).join('');
+  }
+  // Comunas
+  const com={};
+  D.pedidos.forEach(p=>{
+    const k=(p.comuna||'Sin comuna').trim();
+    if(!com[k]) com[k]={total:0, n:0, clientes:new Set()};
+    com[k].total+=totalPedido(p); com[k].n++; com[k].clientes.add(normNombre(p.cliente));
+  });
+  const carr=Object.entries(com).sort((a,b)=>b[1].total-a[1].total);
+  document.getElementById('rankComunas').innerHTML = carr.length ?
+    `<tr><th>Comuna</th><th class="num">Clientes</th><th class="num">Pedidos</th><th class="num">Ventas</th></tr>`+
+    carr.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="num">${v.clientes.size}</td><td class="num">${v.n}</td><td class="num" style="font-weight:700">${fmt(v.total)}</td></tr>`).join('')
+    : '<tr><td class="vacio">Sin datos todavía.</td></tr>';
+  document.getElementById('fichaCliente').style.display='none';
+}
+function verFicha(nombre){
+  const n=normNombre(nombre);
+  const peds=D.pedidos.filter(p=>normNombre(p.cliente)===n).sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  if(!peds.length) return;
+  const ult=peds[0];
+  const total=peds.reduce((s,p)=>s+totalPedido(p),0);
+  const deuda=peds.filter(p=>p.estado==='entregado').reduce((s,p)=>s+totalPedido(p),0);
+  const f=document.getElementById('fichaCliente');
+  f.style.display='block';
+  f.innerHTML = `<h3 style="margin-top:0">📇 ${esc(ult.cliente)}</h3>
+    <p class="aviso" style="margin-bottom:10px">${esc(ult.comuna||'Sin comuna')}${ult.direccion?' · '+esc(ult.direccion):''}${ult.telefono?' · '+esc(ult.telefono):''}</p>
+    <div class="kpis">
+      <div class="kpi"><div class="l">Total histórico</div><div class="v">${fmt(total)}</div></div>
+      <div class="kpi cobrar"><div class="l">Debe actualmente</div><div class="v">${fmt(deuda)}</div></div>
+    </div>
+    <table class="tabla"><tr><th>Fecha</th><th>Pedido</th><th class="num">Total</th><th class="num">Estado</th></tr>
+    ${peds.map(p=>`<tr><td>${p.fecha.slice(8,10)}/${p.fecha.slice(5,7)}</td><td style="font-size:.82rem">${p.items.map(i=>i.cantidad+' '+esc(i.nombre)).join(', ')}</td><td class="num">${fmt(totalPedido(p))}</td><td class="num"><span class="chip e-${p.estado}" style="font-size:.65rem">${p.estado}</span></td></tr>`).join('')}
+    </table>`;
+  f.scrollIntoView({behavior:'smooth'});
+}
+
+/* ================= PRODUCTOS ================= */
+function renderProductos(){
+  const cont=document.getElementById('listaProductos');
+  if(!D.productos.length){ cont.innerHTML='<div class="vacio">Sin productos. Agrega el primero abajo.</div>'; return; }
+  cont.innerHTML = D.productos.map(p=>`
+    <div class="prod-fila">
+      <div class="prod-info"><div class="n">${esc(p.nombre)}</div><div class="u">${esc(p.unidad)}</div></div>
+      <input inputmode="numeric" value="${p.precio}" onchange="cambiarPrecio(${p.id},this.value)">
+      <button class="del" onclick="borrarProducto(${p.id})">✕</button>
+    </div>`).join('') +
+    `<p class="aviso">Cambia el precio aquí y quedará listo para los próximos pedidos. Los pedidos ya anotados mantienen su precio (puedes ajustarlo al crear cada pedido).</p>`;
+}
+function cambiarPrecio(id,val){ const p=D.productos.find(x=>x.id===id); if(!p)return; p.precio=Number(val)||0; guardar(); toast('Precio actualizado'); renderProductos(); }
+function borrarProducto(id){ if(!confirm('¿Quitar este producto de la pizarra? Los pedidos anotados no se borran.'))return; D.productos=D.productos.filter(p=>p.id!==id); guardar(); renderProductos(); }
+function agregarProducto(){
+  const nombre=document.getElementById('pNombre').value.trim();
+  const unidad=document.getElementById('pUnidad').value;
+  const precio=Number(document.getElementById('pPrecio').value)||0;
+  if(!nombre){ alert('Falta el nombre del producto.'); return; }
+  D.productos.push({id:nid(), nombre, unidad, precio});
+  guardar();
+  document.getElementById('pNombre').value=''; document.getElementById('pPrecio').value='';
+  toast('Producto agregado');
+  renderProductos();
+}
+
+/* ================= RESPALDO ================= */
+function exportar(){
+  const blob=new Blob([JSON.stringify(D,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='respaldo-mi-negocio-'+hoyISO()+'.json';
+  a.click();
+}
+function importar(inp){
+  const f=inp.files[0]; if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const d=JSON.parse(r.result);
+      if(!d.productos||!d.pedidos) throw 0;
+      if(!confirm('Esto reemplaza los datos actuales de este dispositivo por los del respaldo. ¿Continuar?')) return;
+      D=d; guardar(); render(); toast('Respaldo importado ✔');
+    }catch(e){ alert('El archivo no es un respaldo válido.'); }
+  };
+  r.readAsText(f);
+  inp.value='';
+}
+
+/* ================= RENDER GENERAL ================= */
+function render(){
+  document.getElementById('hdrSemana').textContent='Semana actual: '+tituloSemana(lunesDe(new Date()));
+  renderPedidos(); renderDatalists(); renderCostos(); renderResumen(); renderClientes(); renderProductos();
+}
+document.getElementById('cFecha').value=hoyISO();
+agregarLinea();
+render();
+</script>
+</body>
+</html>
